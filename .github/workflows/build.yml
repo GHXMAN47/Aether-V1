@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -28,7 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download v1.0-base --repo GHXMAN47/Aether-V1 --pattern "*.apk" -O base.apk
+          gh release download --repo GHXMAN47/Aether-V1 --pattern "*.apk" -O base.apk
 
       - name: Decompile, Apply Patches & Build
         run: |
