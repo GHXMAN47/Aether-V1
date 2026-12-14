@@ -1,0 +1,44 @@
+name: Build & Verify Apex Motion APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install apktool
+        run: |
+          wget -q https://raw.githubusercontent.com/iBotPeaches/Apktool/master/scripts/linux/apktool -O /usr/local/bin/apktool
+          wget -q https://bitbucket.org/iBotPeaches/apktool/downloads/apktool_2.9.3.jar -O /usr/local/bin/apktool.jar
+          chmod +x /usr/local/bin/apktool
+
+      - name: Decompile, Apply Patches & Build
+        run: |
+          apktool d -f base.apk -o work
+          cp -r patches/* work/
+          apktool b work -o unsigned.apk
+
+      - name: Sign APK
+        run: |
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
+          keytool -genkeypair -v -keystore debug.jks -alias aether -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Apex,O=Mod,C=IN"
+          $BUILD_TOOLS/apksigner sign --ks debug.jks --ks-key-alias aether --ks-pass pass:123456 --key-pass pass:123456 --out Apex_Motion_Mod.apk unsigned.apk
+          $BUILD_TOOLS/apksigner verify --verbose Apex_Motion_Mod.apk
+
+      - name: Upload Signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Apex_Motion_Mod
+          path: Apex_Motion_Mod.apk
