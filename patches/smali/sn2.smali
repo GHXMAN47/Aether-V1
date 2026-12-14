@@ -11744,36 +11744,6 @@
 
     move-object/from16 v13, v34
 
-    const v5, 0x7a123456
-
-    invoke-virtual {v13, v5}, Lac5;->f0(I)V
-
-    new-instance v9, Lauto_cutout_click;
-
-    move-object/from16 v6, p0
-
-    invoke-direct {v9, v6, v1}, Lauto_cutout_click;-><init>(Lfg4;Lrz3;)V
-
-    const-string v5, "Auto"
-
-    const/4 v6, 0x0
-
-    const/4 v7, 0x1
-
-    const/4 v8, 0x0
-
-    move-object v10, v13
-
-    const/4 v11, 0x6
-
-    const/16 v12, 0xa
-
-    invoke-static/range {v5 .. v12}, Lns2;->n(Ljava/lang/String;Lsk7;ZZLn95;Lgy1;II)V
-
-    const/4 v5, 0x0
-
-    invoke-virtual {v13, v5}, Lac5;->r(Z)V
-
     .line 54
     invoke-static {}, Lg88;->t()Lmv5;
 
@@ -14220,6 +14190,8 @@
     :cond_4c
     check-cast v11, Ljava/lang/Double;
 
+    goto :cond_50
+
     if-eqz v11, :cond_50
 
     .line 330
@@ -14304,6 +14276,8 @@
     move-result v6
 
     xor-int/lit8 v15, v6, 0x1
+
+    const/4 v15, 0x0
 
     .line 336
     invoke-virtual {v12, v1}, Lac5;->i(Ljava/lang/Object;)Z
