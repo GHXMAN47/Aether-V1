@@ -26,16 +26,20 @@ jobs:
           wget -q https://bitbucket.org/iBotPeaches/apktool/downloads/apktool_2.9.3.jar -O /usr/local/bin/apktool.jar
           chmod +x /usr/local/bin/apktool
 
-      - name: Download base.apk from Release
+      - name: Download base.apk & AI Models
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release download --repo GHXMAN47/Aether-V1 --pattern "*.apk" -O base.apk
+          mkdir -p model_assets/ia
+          wget -q "https://huggingface.co/briaai/RMBG-1.4/resolve/main/onnx/model.onnx" -O model_assets/ia/isnetis.onnx || true
 
-      - name: Decompile, Apply Patches & Build
+      - name: Decompile (-r safe mode), Patch & Build
         run: |
-          apktool d -f base.apk -o work
+          apktool d -f -r base.apk -o work
+          mkdir -p work/assets/ia
           cp -r patches/* work/
+          [ -s model_assets/ia/isnetis.onnx ] && cp model_assets/ia/isnetis.onnx work/assets/ia/isnetis.onnx
           apktool b work -o unsigned.apk
 
       - name: Sign & Verify APK
