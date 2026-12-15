@@ -314,16 +314,48 @@
     move-result-wide v3
 
     .line 38
-    const-wide/32 v5, 0xa7e9d2d
+    const-wide/16 v5, 0x0
 
-    .line 39
-    .line 40
-    .line 41
-    cmp-long v0, v3, v5
+    cmp-long v3, v3, v5
 
-    .line 42
-    .line 43
-    if-nez v0, :cond_5
+    if-gtz v3, :cond_1_ready
+
+    :try_start_copy
+    invoke-virtual {v0}, Ljava/io/File;->getParentFile()Ljava/io/File;
+    move-result-object v3
+    if-eqz v3, :cond_skip_mkdir
+    invoke-virtual {v3}, Ljava/io/File;->mkdirs()Z
+    :cond_skip_mkdir
+    invoke-virtual {p1}, Landroid/content/Context;->getAssets()Landroid/content/res/AssetManager;
+    move-result-object v3
+    const-string v4, "ia/isnetis.onnx"
+    invoke-virtual {v3, v4}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+    move-result-object v3
+    new-instance v4, Ljava/io/FileOutputStream;
+    invoke-direct {v4, v0}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
+    const/16 v5, 0x2000
+    new-array v5, v5, [B
+    :goto_copy_onnx
+    invoke-virtual {v3, v5}, Ljava/io/InputStream;->read([B)I
+    move-result v6
+    if-lez v6, :cond_copy_done
+    const/4 v0, 0x0
+    invoke-virtual {v4, v5, v0, v6}, Ljava/io/OutputStream;->write([BII)V
+    goto :goto_copy_onnx
+    :cond_copy_done
+    invoke-virtual {v4}, Ljava/io/OutputStream;->close()V
+    invoke-virtual {v3}, Ljava/io/InputStream;->close()V
+    :try_end_copy
+    .catch Ljava/lang/Throwable; {:try_start_copy .. :try_end_copy} :catch_copy
+
+    goto :goto_1_ready
+
+    :catch_copy
+    move-exception v0
+    goto :goto_4
+
+    :goto_1_ready
+    :cond_1_ready
 
     .line 44
     .line 45

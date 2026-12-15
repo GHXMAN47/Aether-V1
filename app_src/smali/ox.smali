@@ -662,7 +662,7 @@
 
     .line 301
     .line 302
-    if-nez v0, :cond_7
+    nop
 
     .line 303
     .line 304
