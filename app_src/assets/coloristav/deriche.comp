@@ -1,0 +1,63 @@
+// Key Blur do Colorista V: uma direção do gaussiano recursivo de Deriche da biblioteca de GPU do plugin
+// (`render/ChaveDoColoristaGpu`; host 0x18014af80 -> 0x180156450/0x18015a150, o `recursiveGaussian` da NVIDIA: α =
+// 1,695/σ, ida e volta com a borda presa, coluna por coluna, transpõe e de novo). Uma invocação por coluna (ou linha):
+// a ida grava o resultado em uDestino e a volta soma nele — por isso a imagem é r32f de leitura e escrita.
+//
+// Entre as duas direções o valor fica em float32; no fim de cada blur 2D (uArredonda), float16 ao mais próximo — é
+// como a biblioteca grava (os kernels do Colorista truncam). Com uClip, cada valor lido passa antes pelo
+// ColoristaKeyClip do plugin (rcp·v + preto, preso a [0, 1], gravado truncado): o Clip fica entre os dois blurs.
+// Conferido no AE na rodada r11 (`tools/colorista/keyblur.py`).
+//
+// Montagem (o Kotlin põe antes): `#version 310 es` + `mblooks/meia.glsl`.
+
+layout(local_size_x = 32) in;
+
+layout(r32f, binding = 1) readonly uniform highp image2D uFonte;
+layout(r32f, binding = 0) uniform highp image2D uDestino;
+uniform ivec2 uOrigem;              // onde a camada começa no buffer
+uniform ivec2 uTam;                 // o tamanho da camada
+uniform bool uVertical;             // anda pelas linhas de cada coluna
+uniform bool uDePe;                 // o buffer está de pé: a linha 0 do AE (o topo) é a última do buffer
+uniform bool uArredonda;
+uniform bool uClip;
+uniform float uRcp;
+uniform float uPreto;
+uniform float uA0, uA1, uA2, uA3, uB1, uB2, uCoefP, uCoefN;
+
+ivec2 lugar(int fio, int i) {
+    ivec2 q = uVertical ? ivec2(fio, i) : ivec2(i, fio);     // em coordenadas do AE (linha 0 em cima)
+    if (uDePe) q.y = uTam.y - 1 - q.y;
+    return q + uOrigem;
+}
+
+float ler(ivec2 p) {
+    float v = imageLoad(uFonte, p).r;
+    return uClip ? meia(clamp(v * uRcp + uPreto, 0.0, 1.0)) : v;
+}
+
+void main() {
+    int fio = int(gl_GlobalInvocationID.x);
+    int n = uVertical ? uTam.y : uTam.x;
+    if (fio >= (uVertical ? uTam.x : uTam.y)) return;
+    // a ida
+    float xp = ler(lugar(fio, 0));
+    float yb = uCoefP * xp, yp = yb;
+    for (int i = 0; i < n; i++) {
+        ivec2 p = lugar(fio, i);
+        float xc = ler(p);
+        float yc = uA0 * xc + uA1 * xp - uB1 * yp - uB2 * yb;
+        imageStore(uDestino, p, vec4(yc));
+        xp = xc; yb = yp; yp = yc;
+    }
+    // a volta
+    float xn = ler(lugar(fio, n - 1));
+    float xa = xn, yn = uCoefN * xn, ya = yn;
+    for (int i = n - 1; i >= 0; i--) {
+        ivec2 p = lugar(fio, i);
+        float xc = ler(p);
+        float yc = uA2 * xn + uA3 * xa - uB1 * yn - uB2 * ya;
+        xa = xn; xn = xc; ya = yn; yn = yc;
+        float s = imageLoad(uDestino, p).r + yc;
+        imageStore(uDestino, p, vec4(uArredonda ? meiaPerto(s) : s));
+    }
+}

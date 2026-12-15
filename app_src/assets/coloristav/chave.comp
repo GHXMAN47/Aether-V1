@@ -1,0 +1,56 @@
+// Key Blur do Colorista V, 1º passo: o ColoristaKeyer (sem o Clip) da camada original, no buffer float16 do plugin
+// (arredondado para zero, como todo kernel do Colorista grava). `render/ChaveDoColoristaGpu`; a conta é a do
+// `chaveDoColorista()` do colorista-v.xml (= AE na r6/r7) sem a linha do Clip, que aqui vem entre os dois blurs.
+//
+// Montagem (o Kotlin põe antes): `#version 310 es` + `mblooks/meia.glsl`.
+
+layout(local_size_x = 16, local_size_y = 8) in;
+
+uniform sampler2D uEntrada;         // o buffer da cadeia (pré-multiplicado)
+uniform sampler2D uCurvas;          // a textura das tabelas do Colorista: linha 5 = os argumentos do Keyer
+layout(r32f, binding = 0) writeonly uniform highp image2D uSaida;
+uniform ivec2 uOrigem;              // onde a camada começa no buffer
+uniform ivec2 uTam;                 // o tamanho da camada
+
+vec3 rgbHsl(vec3 t) {
+    float mn = min(t.r, min(t.g, t.b)), mx = max(t.r, max(t.g, t.b));
+    if (mx == 0.0) return vec3(0.0);
+    if (mn == mx) return vec3(0.0, 0.0, mx);
+    vec3 h;
+    h.z = (mn + mx) * 0.5;
+    h.y = h.z <= 0.5 ? (mx - mn) / (mx + mn) : (mx - mn) / (2.0 - mx - mn);
+    float rc = 1.0 / ((mx - mn) * 6.0);
+    if (t.r >= t.g) {
+        if (t.g >= t.b) h.x = 0.16666667 - (mx - t.g) * rc;
+        else if (t.b >= t.r) h.x = 0.83333333 - (mx - t.r) * rc;
+        else h.x = 0.83333333 + (mx - t.b) * rc;
+    } else {
+        if (t.r >= t.b) h.x = 0.16666667 + (mx - t.r) * rc;
+        else if (t.b >= t.g) h.x = 0.5 + (mx - t.g) * rc;
+        else h.x = 0.5 - (mx - t.b) * rc;
+    }
+    return h;
+}
+
+void main() {
+    ivec2 q = ivec2(gl_GlobalInvocationID.xy);
+    if (q.x >= uTam.x || q.y >= uTam.y) return;
+    ivec2 p = q + uOrigem;
+    vec4 cor = texelFetch(uEntrada, p, 0);
+    // a camada em 8 bits, como o AE entrega em 8 bpc
+    vec3 x = cor.a > 0.0 ? meia(floor(clamp(cor.rgb / cor.a, 0.0, 1.0) * 255.0 + 0.5) / 255.0) : vec3(0.0);
+    vec4 a0 = texelFetch(uCurvas, ivec2(0, 5), 0);
+    vec3 p0 = texelFetch(uCurvas, ivec2(2, 5), 0).rgb, p2 = texelFetch(uCurvas, ivec2(3, 5), 0).rgb;
+    vec3 p3 = texelFetch(uCurvas, ivec2(4, 5), 0).rgb, s0 = texelFetch(uCurvas, ivec2(5, 5), 0).rgb;
+    vec3 s1 = texelFetch(uCurvas, ivec2(6, 5), 0).rgb;
+    vec3 h = rgbHsl(x);
+    h.x = h.x + a0.x; h.x = h.x - floor(h.x);
+    vec3 b = clamp((h - p0) * s0, 0.0, 1.0);
+    b = mix(b, step(p0, h), vec3(equal(s0, vec3(0.0))));
+    vec3 c = clamp((p3 - h) * s1, 0.0, 1.0);
+    c = mix(c, step(h, p3), vec3(equal(s1, vec3(0.0))));
+    b = mix(c, b, vec3(lessThan(h, p2)));
+    float k = b.x * b.y * b.z;
+    if (a0.y > 0.5) k = 1.0 - k;
+    imageStore(uSaida, p, vec4(meia(clamp(k, 0.0, 1.0))));
+}

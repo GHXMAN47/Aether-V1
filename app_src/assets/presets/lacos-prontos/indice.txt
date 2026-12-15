@@ -1,0 +1,4 @@
+look:nova.effect.look.purple-cc#cc-9-2	p7c0000bf51bd25-v1|	dbe0489c.jpg	83	1
+look:nova.effect.look.dark-cc#cc-9-2	p7c0000ff1d9423-v1|	e9daca16.jpg	83	1
+look:nova.effect.look.chill-cc-2#cc-9-6	p7c000082fdba79-v1|	b57af9b1.jpg	83	1
+look:nova.effect.look.hype-cc-2#cc-9-1	p7c00000e8d1cf7-v1|	83d5eba0.jpg	83	1
