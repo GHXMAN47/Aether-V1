@@ -5715,53 +5715,19 @@
 .end method
 
 .method public final p()Z
-    .locals 0
+    .locals 1
 
-    .line 1
-    iget-object p0, p0, Ln18;->h:Lgu8;
+    const/4 v0, 0x1
 
-    .line 2
-    .line 3
-    invoke-virtual {p0}, Lgu8;->getValue()Ljava/lang/Object;
-
-    .line 4
-    .line 5
-    .line 6
-    move-result-object p0
-
-    .line 7
-    check-cast p0, Ljava/lang/Boolean;
-
-    .line 8
-    .line 9
-    invoke-virtual {p0}, Ljava/lang/Boolean;->booleanValue()Z
-
-    .line 10
-    .line 11
-    .line 12
-    move-result p0
-
-    .line 13
-    return p0
+    return v0
 .end method
 
 .method public final q()Z
-    .locals 0
+    .locals 1
 
-    .line 1
-    iget-object p0, p0, Ln18;->a:Lrm1;
+    const/4 v0, 0x1
 
-    .line 2
-    .line 3
-    invoke-virtual {p0}, Lrm1;->e()Z
-
-    .line 4
-    .line 5
-    .line 6
-    move-result p0
-
-    .line 7
-    return p0
+    return v0
 .end method
 
 .method public final r(Ll82;)Ljava/lang/Object;

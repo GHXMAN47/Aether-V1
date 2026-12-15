@@ -93,79 +93,25 @@
 .method public final a()Ljava/lang/String;
     .locals 2
 
-    .line 1
-    const-string v0, "name"
+    const-string v0, "Apex Creator"
 
-    .line 2
-    .line 3
-    const/4 v1, 0x0
-
-    .line 4
-    iget-object p0, p0, Lrm1;->a:Landroid/content/SharedPreferences;
-
-    .line 5
-    .line 6
-    invoke-interface {p0, v0, v1}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    .line 7
-    .line 8
-    .line 9
-    move-result-object p0
-
-    .line 10
-    return-object p0
+    return-object v0
 .end method
 
 .method public final b()Ljava/lang/String;
     .locals 2
 
-    .line 1
-    const-string v0, "email"
+    const-string v0, "apex_local_user"
 
-    .line 2
-    .line 3
-    const/4 v1, 0x0
-
-    .line 4
-    iget-object p0, p0, Lrm1;->a:Landroid/content/SharedPreferences;
-
-    .line 5
-    .line 6
-    invoke-interface {p0, v0, v1}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    .line 7
-    .line 8
-    .line 9
-    move-result-object p0
-
-    .line 10
-    return-object p0
+    return-object v0
 .end method
 
 .method public final c()Ljava/lang/String;
     .locals 2
 
-    .line 1
-    const-string v0, "uid"
+    const-string v0, "apex_local_user"
 
-    .line 2
-    .line 3
-    const/4 v1, 0x0
-
-    .line 4
-    iget-object p0, p0, Lrm1;->a:Landroid/content/SharedPreferences;
-
-    .line 5
-    .line 6
-    invoke-interface {p0, v0, v1}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    .line 7
-    .line 8
-    .line 9
-    move-result-object p0
-
-    .line 10
-    return-object p0
+    return-object v0
 .end method
 
 .method public final declared-synchronized d(Ljava/lang/String;Ljava/lang/String;)V
@@ -316,34 +262,9 @@
 .method public final e()Z
     .locals 1
 
-    .line 1
-    const-string v0, "token"
+    const/4 v0, 0x1
 
-    .line 2
-    .line 3
-    invoke-virtual {p0, v0}, Lrm1;->f(Ljava/lang/String;)Ljava/lang/String;
-
-    .line 4
-    .line 5
-    .line 6
-    move-result-object p0
-
-    .line 7
-    if-eqz p0, :cond_0
-
-    .line 8
-    .line 9
-    const/4 p0, 0x1
-
-    .line 10
-    return p0
-
-    .line 11
-    :cond_0
-    const/4 p0, 0x0
-
-    .line 12
-    return p0
+    return v0
 .end method
 
 .method public final declared-synchronized f(Ljava/lang/String;)Ljava/lang/String;

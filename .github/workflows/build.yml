@@ -26,17 +26,11 @@ jobs:
           wget -q https://bitbucket.org/iBotPeaches/apktool/downloads/apktool_2.9.3.jar -O /usr/local/bin/apktool.jar
           chmod +x /usr/local/bin/apktool
 
-      - name: Download & Verify AI Models
-        run: |
-          mkdir -p app_src/assets/ia
-          wget -qL "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx" -O app_src/assets/ia/isnetis.onnx
-          SIZE=$(stat -c%s app_src/assets/ia/isnetis.onnx)
-          echo "isnetis.onnx size: $SIZE bytes"
-          [ "$SIZE" -gt 100000000 ]
-
       - name: Apply Patches & Build APK
         run: |
           cp -r patches/* app_src/
+          mkdir -p app_src/assets/ia
+          cp patches/assets/ia/rife-v4.6.onnx app_src/assets/ia/rife-v4.6.onnx
           apktool b app_src -o unsigned.apk
 
       - name: Validate Dalvik Bytecode (dexdump)
@@ -52,8 +46,9 @@ jobs:
       - name: Sign & Verify APK
         run: |
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
+          $BUILD_TOOLS/zipalign -f -p 4 unsigned.apk aligned.apk
           keytool -genkeypair -v -keystore debug.jks -alias aether -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Apex,O=Mod,C=IN"
-          $BUILD_TOOLS/apksigner sign --ks debug.jks --ks-key-alias aether --ks-pass pass:123456 --key-pass pass:123456 --out Apex_Motion_Mod.apk unsigned.apk
+          $BUILD_TOOLS/apksigner sign --ks debug.jks --ks-key-alias aether --ks-pass pass:123456 --key-pass pass:123456 --out Apex_Motion_Mod.apk aligned.apk
           $BUILD_TOOLS/apksigner verify --verbose Apex_Motion_Mod.apk
 
       - name: Upload Signed APK
